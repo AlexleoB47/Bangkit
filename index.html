@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cut, maximum-scale=1">
+<title>Bangkit</title>
+<meta name="theme-color" content="#0f1115">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Bangkit">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{
+  --bg:#0f1115; --card:#181b22; --card2:#20242d; --line:#2a2f3a; --text:#eef0f4; --muted:#9aa3b2;
+  --acc:#2bb673; --acc2:#1e8f59; --accSoft:rgba(43,182,115,.15); --warn:#f0a83a; --bad:#ef5b5b; --blue:#4c9be8;
+  --r:16px; --shadow:0 6px 24px rgba(0,0,0,.25);
+}
+[data-theme=light]{
+  --bg:#f3f5f8; --card:#ffffff; --card2:#eef1f5; --line:#e0e4ea; --text:#141821; --muted:#667085;
+  --accSoft:rgba(43,182,115,.12); --shadow:0 4px 16px rgba(20,24,33,.08);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+.app{max-width:560px;margin:0 auto;min-height:100vh;padding:calc(env(safe-area-inset-top) + 8px) 14px calc(96px + env(safe-area-inset-bottom))}
+header.top{display:flex;align-items:center;justify-content:space-between;padding:6px 2px 12px}
+header.top h1{font-size:20px;margin:0;letter-spacing:.2px}
+header.top .sub{color:var(--muted);font-size:13px}
+.iconbtn{background:var(--card);border:1px solid var(--line);width:40px;height:40px;border-radius:12px;display:grid;place-items:center;cursor:pointer}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 10px;font-size:15px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.card h3 small{color:var(--muted);font-weight:500;font-size:12px}
+.muted{color:var(--muted)} .small{font-size:13px}
+.row{display:flex;gap:8px;align-items:center} .wrap{flex-wrap:wrap} .grow{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:var(--card2);border-radius:12px;padding:10px}
+.stat b{display:block;font-size:18px} .stat span{font-size:12px;color:var(--muted)}
+.btn{border:0;border-radius:12px;padding:11px 14px;background:var(--acc);color:#fff;font-weight:600;cursor:pointer}
+.btn.ghost{background:var(--card2);color:var(--text);border:1px solid var(--line)}
+.btn.warn{background:var(--warn);color:#1b1300}
+.btn.full{width:100%}
+.btn:disabled{opacity:.6}
+.chip{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:8px 12px;cursor:pointer;font-size:14px;user-select:none}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600}
+.salat{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.salat .chip{text-align:center;padding:10px 0;border-radius:12px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.check:last-child{border-bottom:0}
+.box{width:24px;height:24px;border-radius:7px;border:2px solid var(--line);flex:none;display:grid;place-items:center;margin-top:1px}
+.check.on .box{background:var(--acc);border-color:var(--acc)}
+.check.on .box::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.check.on .t{text-decoration:line-through;color:var(--muted)}
+input[type=text],input[type=number],input[type=date],input[type=email],input[type=password],select,textarea{
+  width:100%;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;outline:none}
+textarea{min-height:74px;resize:vertical}
+input:focus,select:focus,textarea:focus{border-color:var(--acc)}
+label.lb{display:block;font-size:13px;color:var(--muted);margin:10px 0 5px}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:var(--card2);font-size:20px;cursor:pointer}
+.stepper b{min-width:64px;text-align:center;font-size:18px}
+.mood{display:flex;justify-content:space-between}
+.mood button{font-size:26px;background:var(--card2);border:2px solid transparent;border-radius:14px;width:52px;height:52px;cursor:pointer}
+.mood button.on{border-color:var(--acc);background:var(--accSoft)}
+.hero{background:linear-gradient(135deg,var(--acc2),#145c3b);color:#fff;border:0}
+.hero .big{font-size:34px;font-weight:800;line-height:1}
+.hero .muted{color:rgba(255,255,255,.8)}
+.bar{height:8px;background:var(--card2);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.bar i.over{background:var(--bad)}
+.datenav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.datenav b{font-size:14px;text-align:center}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:20}
+nav.bottom .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
+nav.bottom button{background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:6px 0;cursor:pointer}
+nav.bottom button.on{color:var(--acc);font-weight:700}
+nav.bottom svg{width:24px;height:24px}
+.tx{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.tx:last-child{border-bottom:0}
+.tx .amt{font-weight:700;white-space:nowrap}
+.amt.in{color:var(--acc)} .amt.out{color:var(--bad)} .amt.save{color:var(--blue)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--card2);padding:4px;border-radius:12px}
+.seg button{border:0;background:none;padding:9px;border-radius:9px;cursor:pointer;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--text);box-shadow:var(--shadow)}
+.goal{display:flex;gap:10px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--line)}
+.goal:last-child{border-bottom:0}
+.pill{font-size:12px;border-radius:99px;padding:4px 10px;font-weight:700;cursor:pointer;white-space:nowrap;border:0}
+.pill.Belum{background:var(--card2);color:var(--muted)}
+.pill.Berjalan{background:rgba(76,155,232,.18);color:var(--blue)}
+.pill.Selesai{background:var(--accSoft);color:var(--acc)}
+.tag{font-size:11px;color:var(--muted);background:var(--card2);border-radius:6px;padding:2px 6px}
+.chat{display:flex;flex-direction:column;gap:10px;padding-bottom:8px}
+.msg{max-width:88%;padding:10px 12px;border-radius:16px;white-space:normal;word-wrap:break-word}
+.msg.user{align-self:flex-end;background:var(--acc);color:#fff;border-bottom-right-radius:4px}
+.msg.assistant{align-self:flex-start;background:var(--card);border:1px solid var(--line);border-bottom-left-radius:4px}
+.msg p{margin:0 0 6px} .msg p:last-child{margin:0}
+.msg ul{margin:4px 0 6px;padding-left:18px}
+.composer{position:fixed;left:0;right:0;bottom:calc(64px + env(safe-area-inset-bottom));padding:8px 14px;background:linear-gradient(transparent,var(--bg) 30%)}
+.composer .in{max-width:532px;margin:0 auto;display:flex;gap:8px}
+.composer textarea{min-height:46px;max-height:120px;border-radius:14px}
+.quick{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:6px;scrollbar-width:none}
+.quick .chip{white-space:nowrap;font-size:13px}
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:var(--bg);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:20px 20px 0 0;padding:16px 16px calc(20px + env(safe-area-inset-bottom))}
+.modal h2{margin:0 0 6px;font-size:18px;display:flex;justify-content:space-between;align-items:center}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom));background:var(--text);color:var(--bg);padding:9px 14px;border-radius:12px;font-size:13px;z-index:60;opacity:0;transition:.25s;pointer-events:none}
+.toast.show{opacity:1}
+.saved{font-size:12px;color:var(--muted)}
+.center{min-height:80vh;display:flex;flex-direction:column;justify-content:center}
+.logo{width:72px;height:72px;border-radius:20px;margin:0 auto 12px;display:block}
+.empty{text-align:center;color:var(--muted);padding:18px 6px}
+.ai-out{background:var(--card2);border-radius:12px;padding:12px;margin-top:10px}
+.dots::after{content:"";animation:dots 1.2s infinite}
+@keyframes dots{0%{content:""}33%{content:"."}66%{content:".."}100%{content:"..."}}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:11px;color:var(--muted)}
+.week .d{height:34px;border-radius:8px;background:var(--card2);display:grid;place-items:center;font-weight:700;color:var(--text);font-size:12px}
+.week .d.l1{background:rgba(43,182,115,.3)} .week .d.l2{background:rgba(43,182,115,.6)} .week .d.l3{background:var(--acc);color:#fff}
+</style>
+</head>
+<body>
+<div class="app" id="app"><div class="center"><div class="empty dots">Memuat</div></div></div>
+<nav class="bottom" id="nav" style="display:none"><div class="in">
+  <button data-tab="hari"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Hari Ini</button>
+  <button data-tab="jurnal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M9 9h6M9 13h6"/></svg>Jurnal</button>
+  <button data-tab="uang"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16" cy="14.5" r="1.3"/></svg>Uang</button>
+  <button data-tab="target"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>Target</button>
+  <button data-tab="ai"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>Teman AI</button>
+</div></nav>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================== UTIL ================== */
+const $ = s => document.querySelector(s);
+const esc = s => (s ?? '').toString().replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rp = n => 'Rp' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+const ymd = d => { const x = new Date(d); return x.getFullYear() + '-' + String(x.getMonth()+1).padStart(2,'0') + '-' + String(x.getDate()).padStart(2,'0'); };
+const today = () => ymd(new Date());
+const addDays = (s, n) => { const d = new Date(s + 'T00:00:00'); d.setDate(d.getDate() + n); return ymd(d); };
+const dayDiff = (a, b) => Math.round((new Date(b + 'T00:00:00') - new Date(a + 'T00:00:00')) / 86400000);
+const fmtDate = (s, o = {weekday:'long', day:'numeric', month:'long'}) => new Date(s + 'T00:00:00').toLocaleDateString('id-ID', o);
+const monthKey = s => s.slice(0, 7);
+const monthName = k => new Date(k + '-01T00:00:00').toLocaleDateString('id-ID', {month:'long', year:'numeric'});
+const num = v => { const n = Number(String(v).replace(/[^\d]/g, '')); return isNaN(n) ? 0 : n; };
+function toast(t){ const el = $('#toast'); el.textContent = t; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 2200); }
+function md(t){ // markdown sederhana untuk jawaban AI
+  const lines = esc(t).split('\n'); let html = '', inList = false;
+  for (let l of lines){
+    l = l.replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/(^|\s)\*(\S.+?)\*(?=\s|$)/g, '$1<i>$2</i>');
+    const m = l.match(/^\s*(?:[-*•]|\d+[.)])\s+(.*)/);
+    if (m){ if (!inList){ html += '<ul>'; inList = true; } html += '<li>' + m[1] + '</li>'; continue; }
+    if (inList){ html += '</ul>'; inList = false; }
+    if (l.trim()) html += '<p>' + l.replace(/^#+\s*/, '') + '</p>';
+  }
+  if (inList) html += '</ul>';
+  return html;
+}
+function setTheme(t){ document.documentElement.dataset.theme = t; localStorage.setItem('bangkit_theme', t);
+  document.querySelector('meta[name=theme-color]').content = t === 'light' ? '#f3f5f8' : '#0f1115'; }
+setTheme(localStorage.getItem('bangkit_theme') || 'dark');
+
+/* ================== KONSTANTA ================== */
+const SALAT = [['subuh','Subuh'],['zuhur','Zuhur'],['asar','Asar'],['magrib','Magrib'],['isya','Isya']];
+const WORKOUT = {
+  kekuatan: { title:'Latihan Pull-up Bar', items:[
+    ['hang','Dead hang','3 set, tahan semampunya'],
+    ['neg','Negative pull-up','3 × 3–5, turun pelan 3–5 detik'],
+    ['push','Push-up','3 × semampunya (boleh pakai lutut)'],
+    ['squat','Squat','3 × 15'],
+    ['plank','Plank','3 × 20–30 detik']]},
+  jalan: { title:'Jalan kaki & peregangan', items:[
+    ['jalan','Jalan kaki 20–30 menit','Setelah Subuh atau sore hari'],
+    ['stretch','Peregangan','5–10 menit']]},
+};
+const workoutFor = s => [1,3,5].includes(new Date(s + 'T00:00:00').getDay()) ? WORKOUT.kekuatan : WORKOUT.jalan;
+const MOODS = ['😞','😕','😐','🙂','😄'];
+const INSTRUMEN = ['Dana darurat','Reksa dana pasar uang','Sukuk/SBN ritel','Emas','Reksa dana saham/indeks','Lainnya'];
+const DEFAULT_SETTINGS = () => ({
+  nama: '',
+  stop_trading: today(),
+  target_darurat: 18000000,
+  pemasukan: [{nama:'Gaji toko', jumlah:4000000},{nama:'Sewa depan rumah', jumlah:1400000},{nama:'Freelance WO', jumlah:600000}],
+  anggaran: [{pos:'Kebutuhan hidup', rencana:3000000},{pos:'Tabungan & investasi', rencana:1500000},{pos:'Bayar utang', rencana:900000},{pos:'Sedekah & zakat', rencana:300000},{pos:'Hiburan & pribadi', rencana:300000}],
+  alasan: 'Aku berhenti trading karena ingin hidup tenang, membanggakan orang tua, dan membangun masa depan dengan cara yang benar.',
+});
+const SEED_GOALS = [
+  ['Berhenti trading total, hapus aplikasi, tutup akun','Keuangan',7],
+  ['Catat kondisi keuangan & utang (jika ada)','Keuangan',7],
+  ['Temui dosen pembimbing, sepakati kerangka bab','Pendidikan',14],
+  ['Salat 5 waktu tepat waktu 30 hari berturut-turut','Iman',32],
+  ['Olahraga rutin 3x seminggu selama 1 bulan','Kesehatan',32],
+  ['Bab 1–3 skripsi selesai','Pendidikan',91],
+  ['Dana darurat terkumpul Rp9 juta','Keuangan',205],
+  ['Lulus S1 Manajemen','Pendidikan',389],
+  ['Dana darurat penuh & investasi rutin berjalan','Keuangan',389],
+];
+const GOAL_CATS = ['Iman','Kesehatan','Pendidikan','Keuangan','Karier','Keluarga','Umum'];
+
+/* ================== STATE ================== */
+let sb = null, user = null, S = null;           // supabase, user, settings
+let tab = 'hari', curDate = today(), log = null, saveTimer = null;
+let uangMonth = monthKey(today());
+let chat = [];
+let deferredInstall = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; });
+
+/* ================== BOOT ================== */
+function getCfg(){
+  const c = window.BANGKIT_CONFIG || {}; let url = c.SUPABASE_URL, key = c.SUPABASE_ANON_KEY;
+  if (!url || !key){ try { const s = JSON.parse(localStorage.getItem('bangkit_cfg') || '{}'); url = url || s.url; key = key || s.key; } catch(e){} }
+  return url && key ? {url: url.trim(), key: key.trim()} : null;
+}
+async function boot(){
+  const cfg = getCfg();
+  if (!cfg) return renderSetup();
+  sb = supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: true, autoRefreshToken: true } });
+  const { data } = await sb.auth.getSession();
+  sb.auth.onAuthStateChange((ev, session) => {
+    if (ev === 'SIGNED_OUT'){ user = null; renderAuth(); }
+  });
+  if (data.session){ user = data.session.user; await afterLogin(); } else renderAuth();
+}
+function renderSetup(){
+  $('#nav').style.display = 'none';
+  $('#app').innerHTML = `<div class="center">
+    <img class="logo" src="icon-192.png" alt="">
+    <h2 style="text-align:center;margin:0 0 4px">Sambungkan Supabase</h2>
+    <p class="muted small" style="text-align:center">Isi sekali saja. Ambil dari Supabase: Project Settings → API.</p>
+    <div class="card"><label class="lb">Project URL</label><input id="cu" type="text" placeholder="https://xxxx.supabase.co">
+    <label class="lb">Anon / publishable key</label><input id="ck" type="text" placeholder="eyJ... atau sb_publishable_...">
+    <button class="btn full" style="margin-top:14px" id="csave">Simpan</button></div></div>`;
+  $('#csave').onclick = () => {
+    const url = $('#cu').value.trim(), key = $('#ck').value.trim();
+    if (!url.startsWith('https://') || !key) return toast('URL atau key belum benar');
+    localStorage.setItem('bangkit_cfg', JSON.stringify({url, key})); boot();
+  };
+}
+function renderAuth(mode = 'masuk'){
+  $('#nav').style.display = 'none';
+  $('#app').innerHTML = `<div class="center">
+    <img class="logo" src="icon-192.png" alt="">
+    <h2 style="text-align:center;margin:0">Bangkit</h2>
+    <p class="muted small" style="text-align:center;margin:4px 0 16px">Sedikit demi sedikit, setiap hari.</p>
+    <div class="card">
+      <div class="seg" style="grid-template-columns:1fr 1fr;margin-bottom:6px">
+        <button id="tm" class="${mode==='masuk'?'on':''}">Masuk</button><button id="td" class="${mode==='daftar'?'on':''}">Daftar</button></div>
+      <label class="lb">Email</label><input id="ae" type="email" autocomplete="email">
+      <label class="lb">Kata sandi</label><input id="ap" type="password" autocomplete="${mode==='masuk'?'current-password':'new-password'}">
+      <button class="btn full" style="margin-top:14px" id="ago">${mode==='masuk'?'Masuk':'Buat akun'}</button>
+      <p class="muted small" id="amsg" style="margin:10px 0 0"></p>
+    </div>
+    <button class="btn ghost" id="areset" style="margin-top:4px">Ganti koneksi Supabase</button></div>`;
+  $('#tm').onclick = () => renderAuth('masuk'); $('#td').onclick = () => renderAuth('daftar');
+  $('#areset').onclick = () => { localStorage.removeItem('bangkit_cfg'); location.reload(); };
+  $('#ago').onclick = async () => {
+    const email = $('#ae').value.trim(), password = $('#ap').value; const b = $('#ago'); b.disabled = true;
+    try {
+      if (mode === 'masuk'){
+        const { data, error } = await sb.auth.signInWithPassword({ email, password }); if (error) throw error;
+        user = data.user; await afterLogin();
+      } else {
+        if (password.length < 6) throw new Error('Kata sandi minimal 6 karakter');
+        const { data, error } = await sb.auth.signUp({ email, password }); if (error) throw error;
+        if (data.session){ user = data.user; await afterLogin(); }
+        else $('#amsg').textContent = 'Akun dibuat. Cek email untuk konfirmasi, lalu masuk.';
+      }
+    } catch(e){ $('#amsg').textContent = 'Gagal: ' + (e.message || e); }
+    b.disabled = false;
+  };
+}
+async function afterLogin(){
+  $('#app').innerHTML = '<div class="center"><div class="empty dots">Menyiapkan</div></div>';
+  // pengaturan
+  const { data: st, error } = await sb.from('settings').select('data').eq('user_id', user.id).maybeSingle();
+  if (error){ $('#app').innerHTML = `<div class="center card"><b>Database belum siap.</b><p class="muted small">Jalankan file <b>schema.sql</b> di SQL Editor Supabase, lalu muat ulang.<br><br>${esc(error.message)}</p><button class="btn" onclick="location.reload()">Muat ulang</button></div>`; return; }
+  if (st) S = Object.assign(DEFAULT_SETTINGS(), st.data);
+  else {
+    S = DEFAULT_SETTINGS();
+    await sb.from('settings').upsert({ user_id: user.id, data: S });
+    const { count } = await sb.from('goals').select('id', { count:'exact', head:true });
+    if (!count) await sb.from('goals').insert(SEED_GOALS.map(([judul, kategori, d]) => ({ user_id: user.id, judul, kategori, tenggat: addDays(today(), d) })));
+  }
+  try { chat = JSON.parse(localStorage.getItem('bangkit_chat_' + user.id) || '[]'); } catch(e){ chat = []; }
+  $('#nav').style.display = '';
+  document.querySelectorAll('nav.bottom button').forEach(b => b.onclick = () => go(b.dataset.tab));
+  go('hari');
+}
+async function saveSettings(){ await sb.from('settings').upsert({ user_id: user.id, data: S, updated_at: new Date().toISOString() }); }
+function go(t){
+  tab = t; window.scrollTo(0, 0);
+  document.querySelectorAll('nav.bottom button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  ({ hari: renderHari, jurnal: renderJurnal, uang: renderUang, target: renderTarget, ai: renderAI })[t]();
+}
+function header(title, sub){
+  return `<header class="top"><div><h1>${title}</h1><div class="sub">${sub || ''}</div></div>
+    <button class="iconbtn" onclick="openSettings()" aria-label="Pengaturan"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button></header>`;
+}
+
+/* ================== DATA HARIAN ================== */
+const emptyLog = d => ({ user_id: user.id, log_date: d, subuh:false, zuhur:false, asar:false, magrib:false, isya:false, quran:false, quran_halaman:0, olahraga:false, latihan:{}, skripsi_jam:0, skripsi_catatan:'', mood:null, syukur:'', pelajaran:'', perasaan:'', besok:'' });
+async function loadLog(d){
+  const { data } = await sb.from('daily_logs').select('*').eq('user_id', user.id).eq('log_date', d).maybeSingle();
+  log = data || emptyLog(d);
+}
+let saveState = '';
+function setSaveState(t){ saveState = t; const el = $('#savedTxt'); if (el) el.textContent = t; }
+function queueSave(){
+  clearTimeout(saveTimer); setSaveState('Menyimpan…');
+  saveTimer = setTimeout(async () => {
+    const row = { ...log, updated_at: new Date().toISOString() };
+    const { error } = await sb.from('daily_logs').upsert(row, { onConflict: 'user_id,log_date' });
+    setSaveState(error ? 'Gagal menyimpan' : 'Tersimpan ✓');
+    if (error) toast('Gagal menyimpan: ' + error.message);
+  }, 500);
+}
+async function weekLogs(end = today()){
+  const { data } = await sb.from('daily_logs').select('*').eq('user_id', user.id).gte('log_date', addDays(end, -6)).lte('log_date', end).order('log_date');
+  return data || [];
+}
+const salatCount = l => SALAT.filter(([k]) => l[k]).length;
+
+/* ================== TAB: HARI INI ================== */
+let wkCache = [];
+async function renderHari(soft = false){
+  if (!soft){ saveState = ''; await loadLog(curDate); wkCache = await weekLogs(); }
+  const wk = wkCache.map(l => l.log_date === log.log_date ? log : l);
+  if (log.log_date >= addDays(today(), -6) && !wk.some(l => l.log_date === log.log_date)) wk.push(log);
+  const bebas = Math.max(0, dayDiff(S.stop_trading, today()));
+  const wSalat = wk.reduce((a, l) => a + salatCount(l), 0);
+  const wOlah = wk.filter(l => l.olahraga).length;
+  const wSkripsi = wk.reduce((a, l) => a + Number(l.skripsi_jam || 0), 0);
+  const map = Object.fromEntries(wk.map(l => [l.log_date, l]));
+  const days = [...Array(7)].map((_, i) => addDays(today(), i - 6));
+  const W = workoutFor(curDate);
+  const isToday = curDate === today();
+  const sapa = (() => { const h = new Date().getHours(); return h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam'; })();
+
+  $('#app').innerHTML = header(`${sapa}${S.nama ? ', ' + esc(S.nama) : ''}`, fmtDate(today(), {weekday:'long', day:'numeric', month:'long', year:'numeric'})) + `
+  <div class="card hero">
+    <div class="row" style="justify-content:space-between;align-items:flex-end">
+      <div><div class="big">${bebas}</div><div class="muted small">hari bebas trading</div></div>
+      <button class="btn warn" onclick="aiQuick('godaan')">Aku tergoda trading</button>
+    </div>
+    <p class="small" style="margin:10px 0 0;color:rgba(255,255,255,.9)">“${esc(S.alasan)}”</p>
+  </div>
+
+  <div class="card"><h3>7 hari terakhir <small>salat tepat waktu</small></h3>
+    <div class="week">${days.map(d => { const c = map[d] ? salatCount(map[d]) : 0; const lv = c === 5 ? 3 : c >= 3 ? 2 : c > 0 ? 1 : 0;
+      return `<div>${fmtDate(d, {weekday:'short'}).slice(0,3)}<div class="d l${lv}">${c}</div></div>`; }).join('')}</div>
+    <div class="grid3" style="margin-top:10px">
+      <div class="stat"><b>${Math.round(wSalat / 35 * 100)}%</b><span>salat tepat waktu</span></div>
+      <div class="stat"><b>${wOlah}/7</b><span>hari olahraga</span></div>
+      <div class="stat"><b>${wSkripsi.toLocaleString('id-ID')} jam</b><span>skripsi</span></div>
+    </div>
+  </div>
+
+  <div class="datenav">
+    <button class="iconbtn" onclick="shiftDay(-1)">‹</button>
+    <div style="text-align:center"><b>${isToday ? 'Hari ini' : fmtDate(curDate)}</b><div class="saved" id="savedTxt">${saveState || (isToday ? fmtDate(curDate) : '')}</div></div>
+    <button class="iconbtn" onclick="shiftDay(1)" ${isToday ? 'disabled style="opacity:.4"' : ''}>›</button>
+  </div>
+
+  <div class="card"><h3>Ibadah <small>${salatCount(log)}/5 salat tepat waktu</small></h3>
+    <div class="salat">${SALAT.map(([k, n]) => `<div class="chip ${log[k] ? 'on' : ''}" onclick="toggleLog('${k}')">${n}</div>`).join('')}</div>
+    <div class="check ${log.quran ? 'on' : ''}" onclick="toggleLog('quran')" style="margin-top:8px"><div class="box"></div><div class="grow"><div class="t">Membaca Al-Qur'an</div></div></div>
+    <div class="row"><span class="small muted grow">Halaman dibaca</span>
+      <div class="stepper"><button onclick="stepLog('quran_halaman',-1)">−</button><b>${log.quran_halaman || 0}</b><button onclick="stepLog('quran_halaman',1)">+</button></div></div>
+  </div>
+
+  <div class="card"><h3>Olahraga <small>${esc(W.title)}</small></h3>
+    ${W.items.map(([k, n, d]) => `<div class="check ${log.latihan?.[k] ? 'on' : ''}" onclick="toggleWorkout('${k}')"><div class="box"></div><div><div class="t">${n}</div><div class="small muted">${d}</div></div></div>`).join('')}
+    <p class="small muted" style="margin:8px 0 0">Senin, Rabu, Jumat: pull-up bar. Hari lain: jalan kaki ringan.</p>
+  </div>
+
+  <div class="card"><h3>Skripsi</h3>
+    <div class="row"><span class="small muted grow">Jam fokus hari ini</span>
+      <div class="stepper"><button onclick="stepLog('skripsi_jam',-0.5)">−</button><b>${Number(log.skripsi_jam || 0).toLocaleString('id-ID')} jam</b><button onclick="stepLog('skripsi_jam',0.5)">+</button></div></div>
+    <label class="lb">Apa yang dikerjakan?</label>
+    <textarea id="skc" placeholder="Misal: revisi latar belakang Bab 1, cari 3 jurnal pendukung">${esc(log.skripsi_catatan)}</textarea>
+    <button class="btn ghost full" style="margin-top:8px" onclick="aiQuick('skripsi')">✨ Bantu rencanakan skripsi hari ini</button>
+  </div>
+
+  <div class="card"><h3>Perasaan hari ini</h3>
+    <div class="mood">${MOODS.map((m, i) => `<button class="${log.mood === i + 1 ? 'on' : ''}" onclick="setMood(${i + 1})">${m}</button>`).join('')}</div>
+    <button class="btn full" style="margin-top:12px" onclick="go('jurnal')">Tulis jurnal hari ini</button>
+  </div>
+
+  <div class="card"><h3>Catat cepat</h3>
+    <div class="grid2"><button class="btn ghost" onclick="openTx('keluar')">− Pengeluaran</button><button class="btn ghost" onclick="openTx('tabung')">+ Menabung</button></div>
+  </div>`;
+  $('#skc').oninput = e => { log.skripsi_catatan = e.target.value; queueSave(); };
+}
+function shiftDay(n){ const d = addDays(curDate, n); if (d > today()) return; curDate = d; go(tab); }
+function toggleLog(k){ log[k] = !log[k]; queueSave(); rerenderSoft(); }
+function stepLog(k, s){ log[k] = Math.max(0, Math.round((Number(log[k] || 0) + s) * 10) / 10); queueSave(); rerenderSoft(); }
+function toggleWorkout(k){ log.latihan = { ...(log.latihan || {}) }; log.latihan[k] = !log.latihan[k]; log.olahraga = Object.values(log.latihan).some(Boolean); queueSave(); rerenderSoft(); }
+function setMood(m){ log.mood = log.mood === m ? null : m; queueSave(); rerenderSoft(); }
+function rerenderSoft(){ // render ulang tanpa memuat ulang dari server
+  const y = window.scrollY;
+  (tab === 'hari' ? renderHari(true) : renderJurnal(true)).then(() => window.scrollTo(0, y));
+}
+
+/* ================== TAB: JURNAL ================== */
+let pastCache = [];
+async function renderJurnal(soft = false){
+  if (!soft){
+    saveState = ''; await loadLog(curDate);
+    const { data } = await sb.from('daily_logs').select('log_date,mood,syukur,pelajaran,perasaan,besok').eq('user_id', user.id)
+      .lt('log_date', curDate).order('log_date', { ascending:false }).limit(14);
+    pastCache = data || [];
+  }
+  const past = pastCache;
+  const isToday = curDate === today();
+  const filled = (past || []).filter(p => p.syukur || p.pelajaran || p.perasaan || p.besok);
+  $('#app').innerHTML = header('Jurnal', '5 menit sebelum tidur') + `
+  <div class="datenav">
+    <button class="iconbtn" onclick="shiftDay(-1)">‹</button>
+    <div style="text-align:center"><b>${isToday ? 'Hari ini' : fmtDate(curDate)}</b><div class="saved" id="savedTxt">${saveState}</div></div>
+    <button class="iconbtn" onclick="shiftDay(1)" ${isToday ? 'disabled style="opacity:.4"' : ''}>›</button>
+  </div>
+  <div class="card">
+    <label class="lb" style="margin-top:0">🤲 Hari ini aku bersyukur atas…</label><textarea data-k="syukur">${esc(log.syukur)}</textarea>
+    <label class="lb">💭 Yang aku rasakan hari ini…</label><textarea data-k="perasaan">${esc(log.perasaan)}</textarea>
+    <label class="lb">📖 Pelajaran hari ini…</label><textarea data-k="pelajaran">${esc(log.pelajaran)}</textarea>
+    <label class="lb">🎯 Satu hal penting untuk besok…</label><textarea data-k="besok" style="min-height:50px">${esc(log.besok)}</textarea>
+    <label class="lb">Perasaan</label>
+    <div class="mood">${MOODS.map((m, i) => `<button class="${log.mood === i + 1 ? 'on' : ''}" onclick="setMood(${i + 1})">${m}</button>`).join('')}</div>
+    <button class="btn full" style="margin-top:12px" id="refl">✨ Minta refleksi dari Teman AI</button>
+    <div id="reflOut"></div>
+  </div>
+  <div class="card"><h3>Jurnal sebelumnya</h3>
+    ${filled.length ? filled.map(p => `<div class="tx" style="display:block;cursor:pointer" onclick="curDate='${p.log_date}';go('jurnal')">
+      <div class="row"><b class="grow small">${fmtDate(p.log_date)}</b><span>${p.mood ? MOODS[p.mood - 1] : ''}</span></div>
+      <div class="small muted">${esc((p.syukur || p.perasaan || p.pelajaran || p.besok || '').slice(0, 120))}</div></div>`).join('')
+      : '<div class="empty small">Belum ada. Jurnal pertamamu dimulai hari ini.</div>'}
+  </div>`;
+  document.querySelectorAll('textarea[data-k]').forEach(t => t.oninput = e => { log[t.dataset.k] = e.target.value; queueSave(); });
+  $('#refl').onclick = async () => {
+    const txt = `Jurnal ${fmtDate(curDate)}:\nBersyukur: ${log.syukur || '-'}\nPerasaan: ${log.perasaan || '-'}\nPelajaran: ${log.pelajaran || '-'}\nBesok: ${log.besok || '-'}\nMood: ${log.mood || '-'}/5`;
+    if (!(log.syukur || log.perasaan || log.pelajaran || log.besok)) return toast('Tulis jurnal dulu ya');
+    const out = $('#reflOut'); out.innerHTML = '<div class="ai-out dots">Teman AI sedang membaca</div>';
+    try {
+      const reply = await askAI([{ role:'user', content: 'Ini jurnalku. Beri refleksi singkat yang hangat (maks 120 kata): satu hal yang patut diapresiasi, satu insight, dan satu langkah kecil untuk besok.\n\n' + txt }]);
+      out.innerHTML = `<div class="ai-out">${md(reply)}</div>`;
+    } catch(e){ out.innerHTML = `<div class="ai-out">${esc(e.message)}</div>`; }
+  };
+}
+
+/* ================== TAB: UANG ================== */
+async function monthTx(k){
+  const [y, m] = k.split('-').map(Number);
+  const end = ymd(new Date(y, m, 0));
+  const { data } = await sb.from('transactions').select('*').eq('user_id', user.id).gte('tgl', k + '-01').lte('tgl', end).order('tgl', { ascending:false }).order('created_at', { ascending:false });
+  return data || [];
+}
+async function allSavings(){
+  const { data } = await sb.from('transactions').select('kategori,jumlah').eq('user_id', user.id).eq('tipe', 'tabung');
+  const by = {}; (data || []).forEach(t => by[t.kategori] = (by[t.kategori] || 0) + Number(t.jumlah)); return by;
+}
+function sumBy(tx, tipe){ return tx.filter(t => t.tipe === tipe).reduce((a, t) => a + Number(t.jumlah), 0); }
+async function renderUang(){
+  const tx = await monthTx(uangMonth); const sav = await allSavings();
+  const masuk = sumBy(tx, 'masuk'), keluar = sumBy(tx, 'keluar'), tabung = sumBy(tx, 'tabung');
+  const darurat = sav['Dana darurat'] || 0; const pctD = Math.min(100, darurat / (S.target_darurat || 1) * 100);
+  const totalSav = Object.values(sav).reduce((a, b) => a + b, 0);
+  const realPos = pos => pos === 'Tabungan & investasi' ? tabung : tx.filter(t => t.tipe === 'keluar' && t.kategori === pos).reduce((a, t) => a + Number(t.jumlah), 0);
+  const [y, m] = uangMonth.split('-').map(Number);
+  const prevK = ymd(new Date(y, m - 2, 1)).slice(0, 7), nextK = ymd(new Date(y, m, 1)).slice(0, 7);
+  const rencanaMasuk = S.pemasukan.reduce((a, p) => a + Number(p.jumlah), 0);
+
+  $('#app').innerHTML = header('Keuangan', 'Pelan tapi pasti') + `
+  <div class="datenav"><button class="iconbtn" onclick="uangMonth='${prevK}';go('uang')">‹</button><b>${monthName(uangMonth)}</b>
+    <button class="iconbtn" onclick="uangMonth='${nextK}';go('uang')" ${nextK > monthKey(today()) ? 'disabled style="opacity:.4"' : ''}>›</button></div>
+  <div class="card">
+    <div class="grid2">
+      <div class="stat"><b class="amt in">${rp(masuk)}</b><span>pemasukan (rencana ${rp(rencanaMasuk)})</span></div>
+      <div class="stat"><b class="amt out">${rp(keluar)}</b><span>pengeluaran</span></div>
+      <div class="stat"><b class="amt save">${rp(tabung)}</b><span>ditabung/diinvestasikan</span></div>
+      <div class="stat"><b>${rp(masuk - keluar - tabung)}</b><span>sisa</span></div>
+    </div>
+    <div class="grid3" style="margin-top:10px">
+      <button class="btn ghost" onclick="openTx('masuk')">+ Masuk</button>
+      <button class="btn ghost" onclick="openTx('keluar')">− Keluar</button>
+      <button class="btn ghost" onclick="openTx('tabung')">+ Tabung</button>
+    </div>
+  </div>
+
+  <div class="card"><h3>Dana darurat <small>${Math.round(pctD)}%</small></h3>
+    <div class="bar"><i style="width:${pctD}%"></i></div>
+    <p class="small muted" style="margin:8px 0 0">${rp(darurat)} dari target ${rp(S.target_darurat)}. Setelah penuh, baru mulai instrumen jangka panjang.</p>
+  </div>
+
+  <div class="card"><h3>Anggaran vs realisasi</h3>
+    ${S.anggaran.map(a => { const r = realPos(a.pos); const p = a.rencana ? r / a.rencana * 100 : 0;
+      return `<div style="margin-bottom:10px"><div class="row small"><span class="grow">${esc(a.pos)}</span><b>${rp(r)}</b><span class="muted">/ ${rp(a.rencana)}</span></div>
+      <div class="bar" style="margin-top:5px"><i class="${p > 100 && a.pos !== 'Tabungan & investasi' ? 'over' : ''}" style="width:${Math.min(100, p)}%"></i></div></div>`; }).join('')}
+    <button class="btn ghost full" onclick="aiQuick('uang')">✨ Analisis keuanganku bulan ini</button>
+  </div>
+
+  <div class="card"><h3>Tabungan & investasi <small>total ${rp(totalSav)}</small></h3>
+    ${Object.keys(sav).length ? Object.entries(sav).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="tx"><span>${esc(k)}</span><b class="amt save">${rp(v)}</b></div>`).join('')
+      : '<div class="empty small">Belum ada. Mulai dari dana darurat, berapa pun jumlahnya.</div>'}
+  </div>
+
+  <div class="card"><h3>Transaksi <small>${tx.length} catatan</small></h3>
+    ${tx.length ? tx.map(t => `<div class="tx"><div class="grow"><div>${esc(t.kategori)}</div><div class="small muted">${fmtDate(t.tgl, {day:'numeric', month:'short'})}${t.catatan ? ' · ' + esc(t.catatan) : ''}</div></div>
+      <div style="text-align:right"><div class="amt ${t.tipe === 'masuk' ? 'in' : t.tipe === 'keluar' ? 'out' : 'save'}">${t.tipe === 'keluar' ? '−' : '+'}${rp(t.jumlah)}</div>
+      <button class="chip" style="padding:2px 8px;font-size:11px;margin-top:4px" onclick="delTx('${t.id}')">hapus</button></div></div>`).join('')
+      : '<div class="empty small">Belum ada transaksi bulan ini.</div>'}
+  </div>`;
+}
+function txCats(tipe){
+  if (tipe === 'masuk') return [...S.pemasukan.map(p => p.nama), 'Lainnya'];
+  if (tipe === 'tabung') return INSTRUMEN;
+  return [...S.anggaran.map(a => a.pos).filter(p => p !== 'Tabungan & investasi'), 'Lainnya'];
+}
+function openTx(tipe = 'keluar'){
+  const label = { masuk:'Pemasukan', keluar:'Pengeluaran', tabung:'Menabung / investasi' };
+  openModal(`<h2>${label[tipe]}<button class="iconbtn" onclick="closeModal()">✕</button></h2>
+    <div class="seg" style="margin:8px 0">${['masuk','keluar','tabung'].map(t => `<button class="${t === tipe ? 'on' : ''}" onclick="openTx('${t}')">${{masuk:'Masuk', keluar:'Keluar', tabung:'Tabung'}[t]}</button>`).join('')}</div>
+    <label class="lb">Jumlah (Rp)</label><input id="txj" type="text" inputmode="numeric" placeholder="0">
+    <label class="lb">${tipe === 'tabung' ? 'Instrumen' : 'Kategori'}</label>
+    <select id="txk">${txCats(tipe).map(c => `<option>${esc(c)}</option>`).join('')}</select>
+    <label class="lb">Tanggal</label><input id="txd" type="date" value="${today()}">
+    <label class="lb">Catatan (opsional)</label><input id="txc" type="text">
+    <button class="btn full" style="margin-top:14px" id="txs">Simpan</button>`);
+  const j = $('#txj'); j.focus();
+  j.oninput = () => { const n = num(j.value); j.value = n ? n.toLocaleString('id-ID') : ''; };
+  $('#txs').onclick = async () => {
+    const jumlah = num(j.value); if (!jumlah) return toast('Isi jumlahnya dulu');
+    const { error } = await sb.from('transactions').insert({ user_id: user.id, tipe, jumlah, kategori: $('#txk').value, tgl: $('#txd').value || today(), catatan: $('#txc').value.trim() || null });
+    if (error) return toast('Gagal: ' + error.message);
+    closeModal(); toast('Tersimpan ✓'); if (tab === 'uang') go('uang');
+  };
+}
+async function delTx(id){ if (!confirm('Hapus transaksi ini?')) return; await sb.from('transactions').delete().eq('id', id); go('uang'); }
+
+/* ================== TAB: TARGET ================== */
+async function renderTarget(){
+  const { data: goals } = await sb.from('goals').select('*').eq('user_id', user.id).order('status').order('tenggat', { nullsFirst:false });
+  const g = goals || []; const done = g.filter(x => x.status === 'Selesai').length;
+  const order = { Berjalan:0, Belum:1, Selesai:2 };
+  g.sort((a, b) => order[a.status] - order[b.status] || (a.tenggat || '9') .localeCompare(b.tenggat || '9'));
+  $('#app').innerHTML = header('Target', `${done} dari ${g.length} tercapai`) + `
+  <div class="card"><div class="bar"><i style="width:${g.length ? done / g.length * 100 : 0}%"></i></div>
+    <p class="small muted" style="margin:8px 0 0">Ketuk status untuk mengganti: Belum → Berjalan → Selesai.</p></div>
+  <div class="card">
+    ${g.length ? g.map(x => { const late = x.status !== 'Selesai' && x.tenggat && x.tenggat < today();
+      return `<div class="goal"><div class="grow" onclick="openGoal('${x.id}')" style="cursor:pointer">
+        <div style="${x.status === 'Selesai' ? 'text-decoration:line-through;color:var(--muted)' : ''}">${esc(x.judul)}</div>
+        <div class="row wrap" style="margin-top:4px;gap:6px"><span class="tag">${esc(x.kategori)}</span>
+        ${x.tenggat ? `<span class="small" style="color:${late ? 'var(--bad)' : 'var(--muted)'}">${fmtDate(x.tenggat, {day:'numeric', month:'short', year:'numeric'})}</span>` : ''}</div></div>
+        <button class="pill ${x.status}" onclick="cycleGoal('${x.id}','${x.status}')">${x.status}</button></div>`; }).join('')
+      : '<div class="empty">Belum ada target.</div>'}
+  </div>
+  <div class="grid2"><button class="btn" onclick="openGoal()">+ Target baru</button><button class="btn ghost" onclick="aiQuick('target')">✨ Pecah jadi langkah</button></div>`;
+  window._goals = g;
+}
+async function cycleGoal(id, st){ const nx = { Belum:'Berjalan', Berjalan:'Selesai', Selesai:'Belum' }[st];
+  await sb.from('goals').update({ status: nx }).eq('id', id); if (nx === 'Selesai') toast('Alhamdulillah, satu target tercapai! 🎉'); go('target'); }
+function openGoal(id){
+  const x = (window._goals || []).find(g => g.id === id) || { judul:'', kategori:'Umum', tenggat:'', catatan:'', status:'Belum' };
+  openModal(`<h2>${id ? 'Ubah target' : 'Target baru'}<button class="iconbtn" onclick="closeModal()">✕</button></h2>
+    <label class="lb">Target</label><input id="gj" type="text" value="${esc(x.judul)}" placeholder="Misal: Sidang skripsi">
+    <label class="lb">Kategori</label><select id="gk">${GOAL_CATS.map(c => `<option ${c === x.kategori ? 'selected' : ''}>${c}</option>`).join('')}</select>
+    <label class="lb">Tenggat</label><input id="gt" type="date" value="${x.tenggat || ''}">
+    <label class="lb">Catatan / langkah</label><textarea id="gc">${esc(x.catatan)}</textarea>
+    <button class="btn full" style="margin-top:14px" id="gs">Simpan</button>
+    ${id ? `<button class="btn ghost full" style="margin-top:8px;color:var(--bad)" id="gd">Hapus target</button>` : ''}`);
+  $('#gs').onclick = async () => {
+    const row = { judul: $('#gj').value.trim(), kategori: $('#gk').value, tenggat: $('#gt').value || null, catatan: $('#gc').value.trim() || null };
+    if (!row.judul) return toast('Tulis targetnya dulu');
+    const { error } = id ? await sb.from('goals').update(row).eq('id', id) : await sb.from('goals').insert({ ...row, user_id: user.id });
+    if (error) return toast('Gagal: ' + error.message); closeModal(); go('target');
+  };
+  if (id) $('#gd').onclick = async () => { if (!confirm('Hapus target ini?')) return; await sb.from('goals').delete().eq('id', id); closeModal(); go('target'); };
+}
+
+/* ================== AI ================== */
+async function buildContext(){
+  const t = today(); const wk = await weekLogs(t); const tx = await monthTx(monthKey(t)); const sav = await allSavings();
+  const { data: goals } = await sb.from('goals').select('judul,status,tenggat,kategori').eq('user_id', user.id);
+  const lines = [];
+  lines.push(`Tanggal hari ini: ${fmtDate(t, {weekday:'long', day:'numeric', month:'long', year:'numeric'})}.`);
+  if (S.nama) lines.push(`Nama pengguna: ${S.nama}.`);
+  lines.push(`Hari bebas trading: ${Math.max(0, dayDiff(S.stop_trading, t))} hari (sejak ${S.stop_trading}). Alasan berhenti: ${S.alasan}`);
+  lines.push('\nCatatan 7 hari terakhir:');
+  if (!wk.length) lines.push('- belum ada catatan');
+  wk.forEach(l => lines.push(`- ${l.log_date}: salat ${salatCount(l)}/5 (${SALAT.filter(([k]) => !l[k]).map(([, n]) => n).join(', ') || 'lengkap'}${salatCount(l) < 5 ? ' belum' : ''}), Qur'an ${l.quran ? 'ya, ' + (l.quran_halaman || 0) + ' hlm' : 'tidak'}, olahraga ${l.olahraga ? 'ya' : 'tidak'}, skripsi ${l.skripsi_jam || 0} jam${l.skripsi_catatan ? ' (' + l.skripsi_catatan.slice(0, 120) + ')' : ''}, mood ${l.mood || '-'}/5${l.perasaan ? ', perasaan: ' + l.perasaan.slice(0, 160) : ''}${l.besok ? ', rencana besok: ' + l.besok.slice(0, 100) : ''}`));
+  const masuk = sumBy(tx, 'masuk'), keluar = sumBy(tx, 'keluar'), tabung = sumBy(tx, 'tabung');
+  lines.push(`\nKeuangan bulan ini: pemasukan tercatat ${rp(masuk)} (rencana ${rp(S.pemasukan.reduce((a, p) => a + Number(p.jumlah), 0))}: ${S.pemasukan.map(p => p.nama + ' ' + rp(p.jumlah)).join(', ')}), pengeluaran ${rp(keluar)}, ditabung ${rp(tabung)}.`);
+  lines.push('Anggaran per pos (rencana → realisasi): ' + S.anggaran.map(a => `${a.pos} ${rp(a.rencana)} → ${rp(a.pos === 'Tabungan & investasi' ? tabung : tx.filter(x => x.tipe === 'keluar' && x.kategori === a.pos).reduce((s, x) => s + Number(x.jumlah), 0))}`).join('; '));
+  lines.push(`Total tabungan/investasi: ${Object.entries(sav).map(([k, v]) => k + ' ' + rp(v)).join(', ') || 'belum ada'}. Target dana darurat ${rp(S.target_darurat)}.`);
+  lines.push('\nTarget hidup: ' + ((goals || []).map(g => `${g.judul} [${g.kategori}, ${g.status}${g.tenggat ? ', tenggat ' + g.tenggat : ''}]`).join('; ') || 'belum ada'));
+  return lines.join('\n');
+}
+async function askAI(messages){
+  const context = await buildContext();
+  const { data, error } = await sb.functions.invoke('ai-coach', { body: { messages, context } });
+  if (error){
+    let msg = error.message; try { const b = await error.context?.json?.(); if (b?.error) msg = b.error; } catch(e){}
+    throw new Error('Teman AI belum bisa dihubungi: ' + msg + '. Pastikan Edge Function "ai-coach" sudah dideploy dan GEMINI_API_KEY sudah diisi.');
+  }
+  if (data?.error) throw new Error(data.error);
+  return data.reply;
+}
+const QUICK = {
+  godaan: 'Aku lagi tergoda untuk trading lagi. Bantu aku melewati dorongan ini sekarang.',
+  evaluasi: 'Tolong evaluasi progres 7 hari terakhirku (ibadah, olahraga, skripsi, perasaan) dan beri 3 saran konkret untuk minggu depan.',
+  skripsi: 'Bantu aku menyusun rencana kerja skripsi 1–2 jam untuk hari ini. Aku sedang mengembangkan artikel jurnal utama menjadi skripsi.',
+  uang: 'Analisis keuanganku bulan ini dibanding anggaran, lalu beri saran yang realistis.',
+  target: 'Pilih 1–2 targetku yang paling mendesak, lalu pecah menjadi langkah kecil untuk minggu ini.',
+  pagi: 'Beri aku pengingat singkat yang menguatkan untuk memulai hari ini, berdasarkan progresku.',
+};
+function aiQuick(k){ go('ai'); setTimeout(() => sendChat(QUICK[k]), 50); }
+function saveChat(){ localStorage.setItem('bangkit_chat_' + user.id, JSON.stringify(chat.slice(-60))); }
+function renderAI(){
+  $('#app').innerHTML = header('Teman AI', 'Teman curhat, pengingat, dan perencana') + `
+  <div class="quick">${[['evaluasi','📊 Evaluasi minggu ini'],['godaan','🛑 Aku tergoda trading'],['skripsi','🎓 Rencana skripsi'],['uang','💰 Cek keuangan'],['target','🎯 Langkah target'],['pagi','🌅 Penguat hari ini']]
+    .map(([k, l]) => `<span class="chip" onclick="sendChat(QUICK.${k})">${l}</span>`).join('')}</div>
+  <div class="chat" id="chat">${chat.length ? chat.map(m => `<div class="msg ${m.role}">${m.role === 'assistant' ? md(m.content) : esc(m.content)}</div>`).join('')
+    : `<div class="card"><b>Assalamu'alaikum! 👋</b><p class="small muted" style="margin:6px 0 0">Aku bisa membaca catatan harian, keuangan, dan targetmu untuk memberi saran yang pas. Pilih tombol di atas atau tulis apa saja yang sedang kamu pikirkan.</p></div>`}</div>
+  ${chat.length ? '<div style="text-align:center;margin:8px 0 130px"><button class="chip" onclick="clearChat()">Mulai percakapan baru</button></div>' : '<div style="height:130px"></div>'}
+  <div class="composer"><div class="in"><textarea id="cin" placeholder="Tulis pesan…" rows="1"></textarea><button class="btn" id="csend">Kirim</button></div></div>`;
+  $('#csend').onclick = () => { const v = $('#cin').value.trim(); if (v) sendChat(v); };
+  window.scrollTo(0, document.body.scrollHeight);
+}
+let sending = false;
+async function sendChat(text){
+  if (sending || !text) return; sending = true;
+  chat.push({ role:'user', content:text }); saveChat(); renderAI();
+  const box = $('#chat'); box.insertAdjacentHTML('beforeend', '<div class="msg assistant dots" id="typing">Sedang berpikir</div>');
+  window.scrollTo(0, document.body.scrollHeight);
+  try { const reply = await askAI(chat.slice(-16)); chat.push({ role:'assistant', content:reply }); }
+  catch(e){ chat.push({ role:'assistant', content:'⚠️ ' + e.message }); }
+  saveChat(); sending = false; if (tab === 'ai') renderAI();
+}
+function clearChat(){ if (!confirm('Hapus percakapan ini?')) return; chat = []; saveChat(); renderAI(); }
+
+/* ================== MODAL & PENGATURAN ================== */
+function openModal(html){ closeModal(); const bg = document.createElement('div'); bg.className = 'modal-bg'; bg.id = 'mbg';
+  bg.innerHTML = `<div class="modal">${html}</div>`; bg.onclick = e => { if (e.target === bg) closeModal(); }; document.body.appendChild(bg); }
+function closeModal(){ const m = $('#mbg'); if (m) m.remove(); }
+function openSettings(){
+  const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  openModal(`<h2>Pengaturan<button class="iconbtn" onclick="closeModal()">✕</button></h2>
+    <label class="lb">Nama panggilan</label><input id="sn" type="text" value="${esc(S.nama)}">
+    <label class="lb">Tanggal mulai berhenti trading</label><input id="sst" type="date" value="${S.stop_trading}">
+    <label class="lb">Alasanku berhenti (muncul di beranda)</label><textarea id="sal">${esc(S.alasan)}</textarea>
+    <label class="lb">Target dana darurat (Rp)</label><input id="std" type="text" inputmode="numeric" value="${Number(S.target_darurat).toLocaleString('id-ID')}">
+    <label class="lb">Rencana pemasukan per bulan (Rp)</label>
+    ${S.pemasukan.map((p, i) => `<div class="row" style="margin-bottom:6px"><input type="text" data-pn="${i}" value="${esc(p.nama)}"><input type="text" inputmode="numeric" data-pj="${i}" value="${Number(p.jumlah).toLocaleString('id-ID')}" style="max-width:140px"></div>`).join('')}
+    <label class="lb">Anggaran per pos (Rp)</label>
+    ${S.anggaran.map((a, i) => `<div class="row" style="margin-bottom:6px"><input type="text" data-an="${i}" value="${esc(a.pos)}" ${a.pos === 'Tabungan & investasi' ? 'readonly' : ''}><input type="text" inputmode="numeric" data-aj="${i}" value="${Number(a.rencana).toLocaleString('id-ID')}" style="max-width:140px"></div>`).join('')}
+    <p class="small muted" id="sumInfo"></p>
+    <button class="btn full" id="ssave">Simpan pengaturan</button>
+    <div class="card" style="margin-top:14px"><h3>Tampilan</h3>
+      <div class="seg" style="grid-template-columns:1fr 1fr"><button class="${document.documentElement.dataset.theme !== 'light' ? 'on' : ''}" onclick="setTheme('dark');openSettings()">Gelap</button><button class="${document.documentElement.dataset.theme === 'light' ? 'on' : ''}" onclick="setTheme('light');openSettings()">Terang</button></div></div>
+    <div class="card"><h3>Pasang sebagai aplikasi</h3>
+      ${deferredInstall ? '<button class="btn full" id="sinst">Pasang Bangkit di HP</button>'
+        : `<p class="small muted" style="margin:0">${isIOS ? 'Di Safari: ketuk tombol Bagikan, lalu “Tambahkan ke Layar Utama”.' : 'Di Chrome: ketuk menu ⋮, lalu “Instal aplikasi” atau “Tambahkan ke layar utama”.'}</p>`}</div>
+    <p class="small muted">Masuk sebagai ${esc(user.email)}</p>
+    <button class="btn ghost full" id="sout">Keluar</button>`);
+  const upd = () => { const p = [...document.querySelectorAll('[data-pj]')].reduce((a, e) => a + num(e.value), 0); const a = [...document.querySelectorAll('[data-aj]')].reduce((s, e) => s + num(e.value), 0);
+    $('#sumInfo').textContent = `Total pemasukan ${rp(p)} · total anggaran ${rp(a)}${p !== a ? ' · selisih ' + rp(p - a) : ' · pas ✓'}`; };
+  document.querySelectorAll('[data-pj],[data-aj],#std').forEach(e => e.addEventListener('input', () => { const n = num(e.value); e.value = n ? n.toLocaleString('id-ID') : ''; upd(); }));
+  upd();
+  $('#ssave').onclick = async () => {
+    S.nama = $('#sn').value.trim(); S.stop_trading = $('#sst').value || today(); S.alasan = $('#sal').value.trim() || DEFAULT_SETTINGS().alasan;
+    S.target_darurat = num($('#std').value) || 0;
+    S.pemasukan = S.pemasukan.map((p, i) => ({ nama: $(`[data-pn="${i}"]`).value.trim() || p.nama, jumlah: num($(`[data-pj="${i}"]`).value) }));
+    S.anggaran = S.anggaran.map((a, i) => ({ pos: $(`[data-an="${i}"]`).value.trim() || a.pos, rencana: num($(`[data-aj="${i}"]`).value) }));
+    await saveSettings(); closeModal(); toast('Pengaturan tersimpan ✓'); go(tab);
+  };
+  if ($('#sinst')) $('#sinst').onclick = async () => { deferredInstall.prompt(); await deferredInstall.userChoice; deferredInstall = null; closeModal(); };
+  $('#sout').onclick = async () => { closeModal(); await sb.auth.signOut(); };
+}
+
+/* ================== START ================== */
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+boot().catch(e => { $('#app').innerHTML = `<div class="center card"><b>Terjadi kesalahan</b><p class="small muted">${esc(e.message || e)}</p><button class="btn" onclick="location.reload()">Muat ulang</button></div>`; });
+</script>
+</body>
+</html>
